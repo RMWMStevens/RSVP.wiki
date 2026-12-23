@@ -1,0 +1,12 @@
+* [Home](Home)
+* decisions
+  * [Build and release](decisions-20261208-build-and-release)
+  * [The event list](decisions-20261208-event-list)
+  * [The look](decisions-20261208-look)
+  * [Taps, time left and refresh](decisions-20261208-taps-and-refresh)
+  * [The widget's size](decisions-20261208-widget-size)
+  * [Settings and labels](decisions-20261222-settings)
+  * [Credits](decisions-20261223-credits)
+  * [Setup steps](decisions-20261223-setup)
+  * [Wiki from the docs](decisions-20261223-wiki-from-docs)
+  * [Decision records](decisions-README)

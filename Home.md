@@ -1,1 +1,112 @@
-Welcome to the RSVP wiki!
+> This wiki is generated from `README.md` and `docs/` in the repository, on each push to `main` that changes them. Change the pages there; an edit made here is overwritten on the next run.
+
+# RSVP
+
+A home screen calendar widget for Android 12 and newer. It shows today's date and the events of the coming days (14 unless set) from the calendars you pick in the widget's [settings](#settings). An event that is on shows its time left, unless the widget's settings turn that off, and one with a location shows it under its title. A tap on an event opens that event, a message about access opens RSVP, "Pick your calendars" opens the settings, and a tap anywhere else but the refresh and label buttons opens Google Calendar. When Google Calendar is off or not installed, a tap that would open it opens the same day or event in another calendar app, or says that there is none. The widget redraws when an event starts or ends, each minute while it shows a time left, at midnight, after a change in the calendars, the clock, the time zone, the language, or the text or display size, and after a restart. Its refresh button also asks the phone to sync. It only reads calendars and has no internet access. Decisions: [`docs/decisions/`](decisions-README).
+
+## Settings
+
+Each widget has its own settings. Press and hold it, then tap the pencil or gear: a see-through screen opens over the home screen, and each change shows in the widget behind it at once. A new widget is placed without it, and starts with the calendars, look and event settings changed last.
+
+- **Show:** all events, or one label.
+- **Calendars:** which calendars show, and each calendar's labels (at most 8 characters, such as "me" or "work"). Your own calendars start with "me". A widget has its own labels, or shares another widget's.
+- **Look:** the style and the background.
+- **Events:** how many days ahead (1 to 30), which time an event shows, and switches for the location, today's ended events, all-day events and invitations not answered. The today widget has no days ahead or location.
+
+With a label in use, the top bar has a button with the filter that is on; a tap shows the next label.
+
+## Size
+
+A new widget is 4 x 5 cells. It can be resized down to one row and two columns, and up to the whole page. The layout follows its size in dp, not its number of cells (`WidgetSize.kt`):
+
+| Size | What changes |
+|---|---|
+| under 200 dp wide | no date, refresh button or label button; the first day heading names the filter |
+| under 220 dp wide | narrow rows: less padding, with the time setting on Automatic (the default) an event that is on shows only its time left, a long word breaks with a hyphen, a location gets two lines, and an event of several days that is on is headed "Until …" |
+| from 600 dp wide | two lists: what is on and the first day left, later days right |
+| lower than `155 + 45 x text scale` dp (200 dp at normal text) | no date, refresh button, label button or location; the first day heading names the filter |
+
+From 130% text size a location gets two lines at any width.
+
+In the top bar a date that does not fit loses its weekday, then gets smaller. Where a long label leaves it no room, the date is left out.
+
+On a tablet or a fold, where the launcher tells the sizes of several screens or rotations, an update holds a drawing for each size when those sizes need different layouts, and Android picks one. A launcher that tells only the current size (seen on a Samsung Galaxy Tab S7 FE) has RSVP draw again after a turn.
+
+## RSVP today
+
+A second widget with only today's events, one line per event: the time, then the title. With the time setting on Automatic (the default) the time is "All day", the time left or the start time. With today's ended events on, an event that is over says "Ended". It has no date, refresh button, label button or location line. An event opens that event; free space and "No more events today" open Google Calendar.
+
+A new one is 4 x 2 cells. It can be resized down to one row and two columns, and up to the whole page. Narrower than 220 dp, or from 130% text size, each event takes the first widget's two lines, under 220 dp as a narrow row. It redraws together with the first widget. Add it with **Add today widget** in the app.
+
+## Look
+
+Eight styles, picked per widget with a background from 0 to 95%.
+
+| Style | Look |
+|---|---|
+| **Synth** (the default) | glowing borders and a pill in the event's colour, a pink-to-cyan line |
+| **Clean** | Synth without the pill and that line |
+| **Classic** | a pill, but no border, glow or lines |
+| **Sunset** | plum cards, a date from yellow to pink, a sunset edge on today's cards, a sun as refresh button |
+| **Ticket** | a ticket per event: a stub in the event's colour with the time, paper with the title |
+| **Board** | a departures board: a flap per word of the date, times in their own column, a lamp in the event's colour |
+| **Material** | colours from the wallpaper, light or dark with the phone's theme; a day's events join into a group |
+| **Metro** | flat square tiles, today's in cobalt blue, light or dark with the phone's theme |
+
+In Synth, Clean and Classic the text stands on the wallpaper: below 65% background it has a dark shadow and the refresh button a dark outline. In the other five every text stands on a plate of its own, so it meets WCAG AA on any wallpaper at any background. Ticket and Board put the time beside the title from 220 dp wide and under 130% text size. `WidgetStyle.kt` and `Plates.kt` hold what differs per style, and `WidgetStyleTest.kt` calculates the contrast.
+
+Synth, Clean and Sunset draw the date and day headings as images in Chakra Petch, because a home screen does not load an app's own font; Board draws its date as an image too. The PNG images come from [`tools/make_images.py`](https://github.com/RMWMStevens/RSVP/blob/main/tools/make_images.py) and are committed; run it again only to change them.
+
+## Build
+
+Needs JDK 21 and the Android SDK (platform 37.0, build-tools 37.0.0). Point `JAVA_HOME` at JDK 21 and `ANDROID_HOME` at the SDK (or set `sdk.dir` in `local.properties`), then:
+
+```
+./gradlew build
+```
+
+This runs the unit tests and Android lint and builds both variants. A Kotlin or lint warning fails it; the lint checks for newer versions of Gradle and libraries are off.
+
+## Test on a phone
+
+```
+./gradlew installDebug
+```
+
+The debug build has its own app ID (`dev.roelstevens.rsvp.debug`) and the name "RSVP debug", so it never replaces a release. It also takes a message from adb that draws the widgets with made-up events on a plain backdrop, for screenshots (see `app/src/debug/.../TestWidgetReceiver.kt`). With more than one device, set `ANDROID_SERIAL` first. Open the app, allow access to your calendars, press **Add widget**, then tick the calendars to show in the widget's [settings](#settings).
+
+## After installing
+
+Open the app and follow the steps on its screen: allow access to your calendars, keep that access, and add a widget. Android can take calendar access away when you don't use RSVP for months; the step for it opens the App info page, where the switch under "Unused app settings" stops that.
+
+## CI
+
+`.github/workflows/ci.yml` follows the repo's visibility. Public: `./gradlew build` and the tests of the wiki script run on each pull request and each push to `main`. Private: it runs only when started by hand (**Actions → CI → Run workflow**), and only builds the release variant, without tests (lint checks only for fatal errors).
+
+## Wiki
+
+The GitHub wiki is generated from `README.md` and `docs/`, on each push to `main` that changes them: `.github/workflows/wiki.yml` runs `.github/scripts/wiki-from-docs.py` (tests: `.github/scripts/tests/test-wiki-from-docs.py`). Change the docs, never the wiki: an edit made in the wiki is overwritten on the next run.
+
+## Release
+
+`.github/workflows/release.yml` is started by hand only, on `main` (**Actions → Release → Run workflow**). It tests, builds, signs and checks the certificate, and attaches `rsvp-{version}.apk` to a GitHub release. The first run needs, with both secrets in the `release` environment (limit its deployment branches to `main`):
+
+- the secret `RSVP_KEYSTORE_BASE64`: the release keystore, Base64-encoded. It holds one key, with the same password as the keystore;
+- the secret `RSVP_KEYSTORE_PASSWORD`;
+- the repo variable `RSVP_CERT_SHA256`: the SHA-256 fingerprint of the release certificate.
+
+The release APK asks to read calendars and to set exact alarms, nothing else.
+
+To install or update it from the PC over USB, run `adb install -r rsvp-{version}.apk`. After a first install, follow the steps under [After installing](#after-installing).
+
+## Credits
+
+RSVP is based on the calendar widget by Francisco Franco, [Calendar Widget Agenda Planner](https://play.google.com/store/apps/details?id=com.franco.agenda) (also called Home Agenda). I used it for years. Thank you, Francisco!
+
+I really appreciate his work. I only rebuilt the widget because it no longer seems to be updated (the last update I know of is from July 2025), and on my phone a tap on its top bar no longer opens Google Calendar. RSVP is written from scratch and has none of its code.
+
+Do you use and like RSVP? Then please support Francisco: buy [his widget on Google Play](https://play.google.com/store/apps/details?id=com.franco.agenda), or try his new one, [Super Agenda](https://play.google.com/store/apps/details?id=com.franco.superagenda).
+
+## Licence
+
+All rights reserved: see [`LICENSE`](https://github.com/RMWMStevens/RSVP/blob/main/LICENSE). Code from others is not merged. The font keeps the SIL Open Font License ([`OFL.txt`](https://github.com/RMWMStevens/RSVP/blob/main/app/src/main/assets/OFL.txt)); the Gradle wrapper and the Kotlin libraries in the app keep the Apache License 2.0 ([`Apache-2.0.txt`](https://github.com/RMWMStevens/RSVP/blob/main/app/src/main/assets/Apache-2.0.txt)).

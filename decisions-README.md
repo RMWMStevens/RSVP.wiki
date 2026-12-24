@@ -29,3 +29,4 @@ Files are named `yyyyMMdd-{topic}.md`, after the day of the topic's first decisi
 | [20261223-setup.md](decisions-20261223-setup) | How Android taking calendar access away is stopped, how the app screen shows the setup |
 | [20261223-credits.md](decisions-20261223-credits) | Whether RSVP credits the widget it is based on, where the credit shows, how much the app says, how the reason is worded, which of his apps it links to |
 | [20261223-wiki-from-docs.md](decisions-20261223-wiki-from-docs) | Whether the wiki holds pages written by hand |
+| [20261223-app-logo.md](decisions-20261223-app-logo) | Which logo the app gets, the README picture |

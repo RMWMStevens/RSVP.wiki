@@ -6,6 +6,7 @@
   * [Taps, time left and refresh](decisions-20261208-taps-and-refresh)
   * [The widget's size](decisions-20261208-widget-size)
   * [Settings and labels](decisions-20261222-settings)
+  * [App logo](decisions-20261223-app-logo)
   * [Credits](decisions-20261223-credits)
   * [Setup steps](decisions-20261223-setup)
   * [Wiki from the docs](decisions-20261223-wiki-from-docs)

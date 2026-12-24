@@ -8,6 +8,7 @@
   * [Settings and labels](decisions-20261222-settings)
   * [App logo](decisions-20261223-app-logo)
   * [Credits](decisions-20261223-credits)
+  * [Privacy](decisions-20261223-privacy)
   * [Setup steps](decisions-20261223-setup)
   * [Wiki from the docs](decisions-20261223-wiki-from-docs)
   * [Decision records](decisions-README)

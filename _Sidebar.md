@@ -11,4 +11,5 @@
   * [Privacy](decisions-20261223-privacy)
   * [Setup steps](decisions-20261223-setup)
   * [Wiki from the docs](decisions-20261223-wiki-from-docs)
+  * [README style](decisions-20261226-readme-style)
   * [Decision records](decisions-README)

@@ -31,3 +31,4 @@ Files are named `yyyyMMdd-{topic}.md`, after the day of the topic's first decisi
 | [20261223-wiki-from-docs.md](decisions-20261223-wiki-from-docs) | Whether the wiki holds pages written by hand |
 | [20261223-app-logo.md](decisions-20261223-app-logo) | Which logo the app gets, the README picture |
 | [20261223-privacy.md](decisions-20261223-privacy) | Whether the app says that RSVP sends nothing from your phone, how the sentence is worded |
+| [20261226-readme-style.md](decisions-20261226-readme-style) | The style the README is written in |
